@@ -78,16 +78,28 @@ def test_test_paths_passed_to_pytest(fake_run: MagicMock, project: Path) -> None
     assert commands(fake_run)[-1] == [sys.executable, "-m", "pytest", "tests"]
 
 
-def test_missing_tool_is_skipped(
+def test_missing_tool_is_failure(
     fake_run: MagicMock, monkeypatch: pytest.MonkeyPatch, project: Path
 ) -> None:
     monkeypatch.setattr(lint, "_tool_installed", lambda module: module != "ruff")
     step = build_steps(LintConfig(), fix=False, run_tests=True)[1]
     result = run_step(step, project)
-    assert result.status is Status.SKIPPED
+    assert result.status is Status.FAILED
     assert "ruff is not installed" in result.detail
     assert "python-sdlc[lint]" in result.detail
-    assert run_lint(LintConfig(), base=project) == 0
+    assert run_lint(LintConfig(), base=project) == 1
+
+
+def test_no_tools_installed_does_not_pass(
+    fake_run: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
+    project: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(lint, "_tool_installed", lambda module: False)
+    assert run_lint(LintConfig(), base=project) == 1
+    assert "All checks passed" not in capsys.readouterr().out
+    fake_run.assert_not_called()
 
 
 def test_missing_path_is_skipped(fake_run: MagicMock, tmp_path: Path) -> None:

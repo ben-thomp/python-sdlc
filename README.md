@@ -22,8 +22,8 @@ python -m python_sdlc lint
 
 Every step runs even if an earlier one fails. A summary lists each step as
 passed, failed or skipped, and the exit code is 1 if any step failed (2 for a bad
-configuration). A step is skipped, with a message, when its tool is not installed
-or its paths do not exist. Pytest finding no tests is also a skip.
+configuration). A step fails, with a message, when its tool is not installed. It is
+skipped when its paths do not exist or when pytest finds no tests.
 
 Tools run as `python -m <tool>` using the interpreter that launched `sdlc`, so the
 active virtualenv's tools are used.

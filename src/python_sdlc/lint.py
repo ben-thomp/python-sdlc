@@ -92,8 +92,8 @@ def run_step(step: Step, base: Path | None = None) -> Result:
     if not _tool_installed(step.module):
         return Result(
             step,
-            Status.SKIPPED,
-            f"{step.module} is not installed; " "run: pip install 'python-sdlc[lint]'",
+            Status.FAILED,
+            f"{step.module} is not installed; run: pip install 'python-sdlc[lint]'",
         )
 
     root = base or Path.cwd()
@@ -123,7 +123,8 @@ def run_lint(
 ) -> int:
     """Run every step, print a summary and return the process exit code.
 
-    Every step runs even if an earlier one fails. Skipped steps are not failures.
+    Every step runs even if an earlier one fails. A missing tool is a failure.
+    Skipped steps are not.
 
     Returns:
         1 if any step failed, otherwise 0.
